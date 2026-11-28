@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#3e6375">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>TI-30XS MultiView</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%233e6375'/%3E%3Crect x='16' y='16' width='96' height='36' rx='6' fill='%23c4cdb8' stroke='%23233842' stroke-width='4'/%3E%3Crect x='18' y='64' width='22' height='16' rx='6' fill='%23a3c940'/%3E%3Crect x='46' y='64' width='22' height='16' rx='6' fill='%23567484'/%3E%3Crect x='74' y='64' width='36' height='28' rx='14' fill='%234b4d52'/%3E%3Crect x='18' y='88' width='22' height='16' rx='6' fill='%23f2f4f5'/%3E%3Crect x='46' y='88' width='22' height='16' rx='6' fill='%23f2f4f5'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --body-bg: #1c2429;
+      --bezel: #e6eaec;
+      --faceplate: #43697c;
+      --faceplate-dark: #345363;
+      --lcd-bg: #c6cfb9;
+      --lcd-ink: #1a2118;
+      --lcd-muted: #5a6654;
+      --key-2nd: #a3c940;
+      --key-2nd-text: #141c0a;
+      --key-fn: #517082;
+      --key-fn-text: #f3f7f9;
+      --key-op: #545359;
+      --key-op-text: #ffffff;
+      --key-num: #eef1f3;
+      --key-num-text: #1c2226;
+      --label-2nd: #a3c940;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--body-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      touch-action: manipulation;
+      padding: 6px 0 18px;
+    }
+
+    .calc-shell {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bezel);
+      border-radius: 28px;
+      padding: 10px 10px 16px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 2px 2px rgba(255, 255, 255, 0.8);
+      margin: 8px;
+    }
+
+    .faceplate {
+      background: linear-gradient(180deg, #4b7488 0%, var(--faceplate) 35%, var(--faceplate-dark) 100%);
+      border-radius: 22px 22px 32px 32px;
+      padding: 12px 12px 18px;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.18), inset 0 -4px 8px rgba(0, 0, 0, 0.28);
+      position: relative;
+    }
+
+    .brand-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      color: #d7e4ea;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 0 6px 6px;
+    }
+
+    .brand-bar span.model {
+      font-style: italic;
+      font-weight: 600;
+      color: var(--label-2nd);
+    }
+
+    /* 4-Line Monochrome LCD */
+    .lcd-bezel {
+      background: #2c434f;
+      border-radius: 12px;
+      padding: 7px;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45);
+      margin-bottom: 14px;
+    }
+
+    .lcd-screen {
+      background: var(--lcd-bg);
+      color: var(--lcd-ink);
+      border-radius: 6px;
+      height: 152px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      font-family: "Courier New", Courier, monospace;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .lcd-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid rgba(26, 33, 24, 0.14);
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .status-group {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .status-pill {
+      color: var(--lcd-ink);
+      opacity: 0.14;
+      transition: opacity 0.08s;
+    }
+
+    .status-pill.active {
+      color: var(--lcd-ink);
+      opacity: 1;
+    }
+
+    .lcd-viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow-y: auto;
+      scrollbar-width: none;
+      gap: 3px;
+    }
+
+    .lcd-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .lcd-history-item {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px dotted rgba(26, 33, 24, 0.14);
+      padding-bottom: 2px;
+    }
+
+    .lcd-expr {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      min-height: 22px;
+      line-height: 1.1;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+
+    .lcd-result {
+      font-size: 16px;
+      font-weight: 700;
+      text-align: right;
+      min-height: 20px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+
+    .lcd-selected {
+      background: var(--lcd-ink);
+      color: var(--lcd-bg);
+    }
+
+    .lcd-selected .mp-frac-num {
+      border-bottom-color: var(--lcd-bg);
+    }
+
+    .lcd-selected .mp-rad-body {
+      border-top-color: var(--lcd-bg);
+    }
+
+    .lcd-active-line {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-height: 30px;
+      padding: 2px 0;
+    }
+
+    .lcd-active-line::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* LCD Mode, Recall & Error Screens */
+    .lcd-overlay {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .lcd-mode-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .lcd-mode-opt {
+      padding: 1px 4px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .lcd-mode-opt.chosen {
+      background: var(--lcd-ink);
+      color: var(--lcd-bg);
+    }
+
+    .lcd-mode-opt.focused {
+      outline: 1.5px solid var(--lcd-ink);
+    }
+
+    .lcd-error-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .lcd-error-title {
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--lcd-ink);
+      color: var(--lcd-bg);
+      padding: 2px 8px;
+      border-radius: 2px;
+    }
+
+    .lcd-error-sub {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* MathPrint 2D Templates */
+    .mp-slot {
+      display: inline-flex;
+      align-items: center;
+      min-width: 7px;
+      min-height: 16px;
+      vertical-align: middle;
+    }
+
+    .mp-slot.empty-box {
+      border: 1px dashed rgba(26, 33, 24, 0.7);
+      min-width: 11px;
+      height: 14px;
+      margin: 0 1px;
+      border-radius: 1px;
+    }
+
+    .mp-char {
+      white-space: pre;
+    }
+
+    .mp-neg {
+      display: inline-block;
+      transform: translateY(-0.18em) scaleX(0.8);
+      font-weight: 700;
+      margin: 0 -0.5px;
+    }
+
+    .mp-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.8em;
+    }
+
+    .mp-frac-num {
+      padding: 0 3px 1px;
+      border-bottom: 2px solid var(--lcd-ink);
+      display: inline-flex;
+      justify-content: center;
+      min-width: 14px;
+    }
+
+    .mp-frac-den {
+      padding: 2px 3px 0;
+      display: inline-flex;
+      justify-content: center;
+      min-width: 14px;
+    }
+
+    .mp-mixed {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+
+    .mp-sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+
+    .mp-root-index {
+      font-size: 0.65em;
+      align-self: flex-start;
+      margin-right: -2px;
+      margin-top: -2px;
+    }
+
+    .mp-rad-sign {
+      font-size: 1.15em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: flex-end;
+      padding-right: 1px;
+    }
+
+    .mp-rad-body {
+      border-top: 2px solid var(--lcd-ink);
+      padding: 1px 3px 0 2px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .mp-pow {
+      display: inline-flex;
+      align-items: flex-start;
+      vertical-align: top;
+      font-size: 0.72em;
+      transform: translateY(-0.45em);
+      margin: 0 1px;
+    }
+
+    .mp-base-pow {
+      display: inline-flex;
+      align-items: baseline;
+      vertical-align: middle;
+    }
+
+    .mp-cursor {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.05em;
+      background: var(--lcd-ink);
+      margin: 0 0.5px;
+      animation: blink 0.9s steps(1) infinite;
+      flex-shrink: 0;
+    }
+
+    .mp-cursor.insert-mode {
+      width: 7px;
+      height: 3px;
+      align-self: flex-end;
+    }
+
+    @keyframes blink {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0; }
+    }
+
+    /* Exact 5-Column Hardware Grid */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px 7px;
+      align-items: end;
+    }
+
+    .key-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .lbl-2nd {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--label-2nd);
+      line-height: 1.05;
+      height: 13px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      letter-spacing: -0.2px;
+    }
+
+    button.key {
+      width: 100%;
+      height: 36px;
+      border: none;
+      border-radius: 17px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 2px;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.04s, box-shadow 0.04s;
+      font-family: inherit;
+    }
+
+    button.key:active, button.key.pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.42);
+    }
+
+    .k-2nd {
+      background: var(--key-2nd);
+      color: var(--key-2nd-text);
+    }
+
+    .k-fn {
+      background: var(--key-fn);
+      color: var(--key-fn-text);
+    }
+
+    .k-op {
+      background: var(--key-op);
+      color: var(--key-op-text);
+      font-size: 18px;
+    }
+
+    .k-num {
+      background: var(--key-num);
+      color: var(--key-num-text);
+      font-size: 17px;
+      height: 36px;
+      border-radius: 14px;
+    }
+
+    .k-enter {
+      background: var(--key-num);
+      color: var(--key-num-text);
+      font-size: 13px;
+      height: 36px;
+      border-radius: 14px;
+    }
+
+    .k-var {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+    }
+
+    .k-var-x {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .k-var-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      font-size: 9.5px;
+      line-height: 1.0;
+      letter-spacing: 0.6px;
+      gap: 1px;
+    }
+
+    .frac-lbl {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.9;
+      font-size: 10px;
+    }
+
+    .frac-lbl span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 2px;
+    }
+
+    /* D-Pad Cutout Spanning Cols 4-5, Rows 1-2 */
+    .dpad-well {
+      grid-column: 4 / span 2;
+      grid-row: 1 / span 2;
+      background: var(--bezel);
+      border-radius: 42px 0 0 42px;
+      margin-right: -12px;
+      padding: 8px 14px 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.25);
+      align-self: stretch;
+    }
+
+    .dpad {
+      width: 102px;
+      height: 76px;
+      background: radial-gradient(circle at 50% 40%, #636268, #3d3c42);
+      border-radius: 50%;
+      position: relative;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .dpad-btn {
+      position: absolute;
+      background: transparent;
+      border: none;
+      color: #1c1c20;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      padding: 0;
+    }
+
+    .dpad-btn:active {
+      color: var(--label-2nd);
+    }
+
+    .dpad-up { top: 2px; left: 31px; width: 40px; height: 24px; }
+    .dpad-down { bottom: 2px; left: 31px; width: 40px; height: 24px; }
+    .dpad-left { left: 4px; top: 22px; width: 28px; height: 32px; }
+    .dpad-right { right: 4px; top: 22px; width: 28px; height: 32px; }
+
+    /* Collapsible NAPLEX Accuracy Verification Bar */
+    .verify-wrap {
+      width: 100%;
+      max-width: 390px;
+      padding: 0 8px;
+      margin-top: 4px;
+    }
+
+    .verify-toggle {
+      width: 100%;
+      background: #26343c;
+      color: #cfe0e8;
+      border: 1px solid #3a5260;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      touch-action: manipulation;
+    }
+
+    .verify-toggle:hover {
+      background: #2e404a;
+    }
+
+    .verify-panel {
+      display: none;
+      background: #222e35;
+      border: 1px solid #3a5260;
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      padding: 10px 12px;
+      margin-top: -4px;
+      color: #dce7ed;
+      font-size: 11.5px;
+    }
+
+    .verify-panel.open {
+      display: block;
+    }
+
+    .verify-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .verify-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .verify-desc {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .verify-title {
+      font-weight: 700;
+      color: #eef5f8;
+    }
+
+    .verify-detail {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10.5px;
+      color: #9cb5c2;
+    }
+
+    .badge-pass {
+      background: #a3c940;
+      color: #131c08;
+      font-weight: 800;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .badge-fail {
+      background: #e05353;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="calc-shell">
+    <div class="faceplate">
+      <div class="brand-bar">
+        <span>TEXAS INSTRUMENTS</span>
+        <span class="model">TI-30XS MultiView</span>
+      </div>
+
+      <div class="lcd-bezel">
+        <div class="lcd-screen" id="lcdScreen">
+          <div class="lcd-status">
+            <div class="status-group">
+              <span class="status-pill" id="ind2nd">2nd</span>
+              <span class="status-pill" id="indIns">INS</span>
+              <span class="status-pill" id="indNot">SCI</span>
+            </div>
+            <div class="status-group">
+              <span class="status-pill active" id="indDeg">DEG</span>
+              <span class="status-pill active" id="indMP">MATHPRINT</span>
+              <span class="status-pill active" id="indScroll">▲▼</span>
+            </div>
+          </div>
+          <div class="lcd-viewport" id="lcdViewport"></div>
+        </div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <!-- Row 1 -->
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-2nd" data-key="2nd">2nd</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">quit</div>
+          <button class="key k-fn" data-key="mode">mode</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">insert</div>
+          <button class="key k-fn" data-key="del">delete</button>
+        </div>
+
+        <!-- 4-Way D-Pad -->
+        <div class="dpad-well">
+          <div class="dpad">
+            <button class="dpad-btn dpad-up" data-key="up" aria-label="Up">▲</button>
+            <button class="dpad-btn dpad-down" data-key="down" aria-label="Down">▼</button>
+            <button class="dpad-btn dpad-left" data-key="left" aria-label="Left">◄</button>
+            <button class="dpad-btn dpad-right" data-key="right" aria-label="Right">►</button>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="key-cell">
+          <div class="lbl-2nd">10ˣ</div>
+          <button class="key k-fn" data-key="log">log</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">angle</div>
+          <button class="key k-fn" data-key="prb">prb</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">stat</div>
+          <button class="key k-fn" data-key="data">data</button>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="key-cell">
+          <div class="lbl-2nd">eˣ</div>
+          <button class="key k-fn" data-key="ln">ln</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">U n/d</div>
+          <button class="key k-fn" data-key="nd">
+            <span class="frac-lbl"><span>n</span><span>d</span></span>
+          </button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">U n/d◄►n/d</div>
+          <button class="key k-fn" data-key="x10n">×10ⁿ</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">f◄►d</div>
+          <button class="key k-fn" data-key="table">table</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-fn" data-key="clear">clear</button>
+        </div>
+
+        <!-- Row 4 -->
+        <div class="key-cell">
+          <div class="lbl-2nd">hyp</div>
+          <button class="key k-fn" data-key="pi">π</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">sin⁻¹</div>
+          <button class="key k-fn" data-key="sin">sin</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">cos⁻¹</div>
+          <button class="key k-fn" data-key="cos">cos</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">tan⁻¹</div>
+          <button class="key k-fn" data-key="tan">tan</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">K</div>
+          <button class="key k-op" data-key="/">÷</button>
+        </div>
+
+        <!-- Row 5 -->
+        <div class="key-cell">
+          <div class="lbl-2nd">ˣ√</div>
+          <button class="key k-fn" data-key="^">^</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-fn" data-key="inv">x⁻¹</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">%</div>
+          <button class="key k-fn" data-key="(">(</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">►%</div>
+          <button class="key k-fn" data-key=")">)</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-op" data-key="*">×</button>
+        </div>
+
+        <!-- Row 6 -->
+        <div class="key-cell">
+          <div class="lbl-2nd">√</div>
+          <button class="key k-fn" data-key="sq">x²</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-num" data-key="7">7</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-num" data-key="8">8</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-num" data-key="9">9</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-op" data-key="-">−</button>
+        </div>
+
+        <!-- Row 7 -->
+        <div class="key-cell">
+          <div class="lbl-2nd">clear var</div>
+          <button class="key k-fn k-var" data-key="var">
+            <span class="k-var-x">x</span>
+            <span class="k-var-stack">
+              <span>y z t</span>
+              <span>a b c</span>
+            </span>
+          </button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-num" data-key="4">4</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-num" data-key="5">5</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-num" data-key="6">6</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-op" data-key="+">+</button>
+        </div>
+
+        <!-- Row 8 -->
+        <div class="key-cell">
+          <div class="lbl-2nd">recall</div>
+          <button class="key k-fn" data-key="sto">sto►</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-num" data-key="1">1</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-num" data-key="2">2</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-num" data-key="3">3</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-num" data-key="toggle">◄►</button>
+        </div>
+
+        <!-- Row 9 -->
+        <div class="key-cell">
+          <div class="lbl-2nd">off</div>
+          <button class="key k-fn" data-key="on">on</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">reset</div>
+          <button class="key k-num" data-key="0">0</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">,</div>
+          <button class="key k-num" data-key=".">.</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd">ans</div>
+          <button class="key k-num" data-key="neg">(-)</button>
+        </div>
+        <div class="key-cell">
+          <div class="lbl-2nd"></div>
+          <button class="key k-enter" data-key="enter">enter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collapsible NAPLEX Accuracy Verification Bar -->
+  <div class="verify-wrap">
+    <button class="verify-toggle" id="verifyToggle" type="button">
+      <span>Verify NAPLEX Accuracy</span>
+      <span id="verifyArrow">▼</span>
+    </button>
+    <div class="verify-panel" id="verifyPanel"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Exact Rational Arithmetic Engine (BigInt GCD + IEEE-754 Fallback)
+    // =========================================================================
+    class CalcError extends Error {
+      constructor(message) {
+        super(message);
+        this.name = 'CalcError';
+      }
+    }
+
+    function bigAbs(a) { return a < 0n ? -a : a; }
+
+    function bigGcd(a, b) {
+      a = bigAbs(a);
+      b = bigAbs(b);
+      while (b !== 0n) {
+        const t = a % b;
+        a = b;
+        b = t;
+      }
+      return a === 0n ? 1n : a;
+    }
+
+    function makeFrac(n, d = 1n) {
+      if (d === 0n) throw new CalcError('DIVIDE BY 0');
+      if (d < 0n) { n = -n; d = -d; }
+      const g = bigGcd(n, d);
+      n /= g;
+      d /= g;
+      if (bigAbs(n) > 1000000000000000n || d > 1000000000000n) {
+        return makeNum(Number(n) / Number(d));
+      }
+      return { kind: 'frac', n, d };
+    }
+
+    function makeNum(v) {
+      if (typeof v !== 'number' || Number.isNaN(v)) throw new CalcError('DOMAIN ERROR');
+      if (!Number.isFinite(v)) throw new CalcError('DIVIDE BY 0');
+      return { kind: 'num', v: Object.is(v, -0) ? 0 : v };
+    }
+
+    function toFloat(val) {
+      return val.kind === 'frac' ? Number(val.n) / Number(val.d) : val.v;
+    }
+
+    function valNeg(a) {
+      return a.kind === 'frac' ? makeFrac(-a.n, a.d) : makeNum(-a.v);
+    }
+
+    function valAdd(a, b) {
+      if (a.kind === 'frac' && b.kind === 'frac') {
+        return makeFrac(a.n * b.d + b.n * a.d, a.d * b.d);
+      }
+      return makeNum(toFloat(a) + toFloat(b));
+    }
+
+    function valSub(a, b) {
+      if (a.kind === 'frac' && b.kind === 'frac') {
+        return makeFrac(a.n * b.d - b.n * a.d, a.d * b.d);
+      }
+      return makeNum(toFloat(a) - toFloat(b));
+    }
+
+    function valMul(a, b) {
+      if (a.kind === 'frac' && b.kind === 'frac') {
+        return makeFrac(a.n * b.n, a.d * b.d);
+      }
+      return makeNum(toFloat(a) * toFloat(b));
+    }
+
+    function valDiv(a, b) {
+      if (b.kind === 'frac' && b.n === 0n) throw new CalcError('DIVIDE BY 0');
+      if (b.kind === 'num' && b.v === 0) throw new CalcError('DIVIDE BY 0');
+      if (a.kind === 'frac' && b.kind === 'frac') {
+        return makeFrac(a.n * b.d, a.d * b.n);
+      }
+      return makeNum(toFloat(a) / toFloat(b));
+    }
+
+    function valPow(a, b) {
+      if (a.kind === 'frac' && b.kind === 'frac' && b.d === 1n && bigAbs(b.n) <= 12n) {
+        const exp = Number(b.n);
+        if (exp === 0) return makeFrac(1n, 1n);
+        const absExp = BigInt(Math.abs(exp));
+        if (exp > 0) return makeFrac(a.n ** absExp, a.d ** absExp);
+        if (a.n === 0n) throw new CalcError('DIVIDE BY 0');
+        return makeFrac(a.d ** absExp, a.n ** absExp);
+      }
+      const fa = toFloat(a);
+      const fb = toFloat(b);
+      if (fa === 0 && fb < 0) throw new CalcError('DIVIDE BY 0');
+      const res = Math.pow(fa, fb);
+      if (Number.isNaN(res)) throw new CalcError('DOMAIN ERROR');
+      return makeNum(res);
+    }
+
+    function valSqrt(a) {
+      const f = toFloat(a);
+      if (f < 0) throw new CalcError('DOMAIN ERROR');
+      if (a.kind === 'frac') {
+        const rn = Math.round(Math.sqrt(Number(a.n)));
+        const rd = Math.round(Math.sqrt(Number(a.d)));
+        if (BigInt(rn) * BigInt(rn) === a.n && BigInt(rd) * BigInt(rd) === a.d) {
+          return makeFrac(BigInt(rn), BigInt(rd));
+        }
+      }
+      return makeNum(Math.sqrt(f));
+    }
+
+    function floatToExactFrac(x, maxDen = 10000) {
+      if (!Number.isFinite(x)) return null;
+      const sign = x < 0 ? -1n : 1n;
+      x = Math.abs(x);
+      if (Math.abs(x - Math.round(x)) < 1e-12) {
+        return makeFrac(sign * BigInt(Math.round(x)), 1n);
+      }
+      const tol = 1e-9;
+      let h1 = 1, h2 = 0, k1 = 0, k2 = 1, b = x;
+      for (let i = 0; i < 24; i++) {
+        const a = Math.floor(b);
+        let aux = h1; h1 = a * h1 + h2; h2 = aux;
+        aux = k1; k1 = a * k1 + k2; k2 = aux;
+        if (k1 > maxDen) return null;
+        if (Math.abs(x - h1 / k1) <= Math.max(x * tol, tol)) {
+          return makeFrac(sign * BigInt(h1), BigInt(k1));
+        }
+        if (b - a === 0) break;
+        b = 1 / (b - a);
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 2. Structured MathPrint Node Tree
+    // =========================================================================
+    class Slot {
+      constructor(parentNode = null, role = 'root') {
+        this.items = [];
+        this.parentNode = parentNode;
+        this.role = role;
+      }
+    }
+
+    function createCharNode(text, kind = 'char', value = text) {
+      return { type: 'char', kind, text, value, parentSlot: null };
+    }
+
+    function createFracNode() {
+      const node = { type: 'frac', parentSlot: null };
+      node.num = new Slot(node, 'num');
+      node.den = new Slot(node, 'den');
+      return node;
+    }
+
+    function createMixedNode() {
+      const node = { type: 'mixed', parentSlot: null };
+      node.whole = new Slot(node, 'whole');
+      node.num = new Slot(node, 'num');
+      node.den = new Slot(node, 'den');
+      return node;
+    }
+
+    function createSqrtNode() {
+      const node = { type: 'sqrt', parentSlot: null };
+      node.rad = new Slot(node, 'rad');
+      return node;
+    }
+
+    function createNthRootNode() {
+      const node = { type: 'nthroot', parentSlot: null };
+      node.idx = new Slot(node, 'idx');
+      node.rad = new Slot(node, 'rad');
+      return node;
+    }
+
+    function createPowNode() {
+      const node = { type: 'pow', parentSlot: null };
+      node.exp = new Slot(node, 'exp');
+      return node;
+    }
+
+    function createEPowNode() {
+      const node = { type: 'epow', parentSlot: null };
+      node.exp = new Slot(node, 'exp');
+      return node;
+    }
+
+    function createTenPowNode() {
+      const node = { type: 'tenpow', parentSlot: null };
+      node.exp = new Slot(node, 'exp');
+      return node;
+    }
+
+    function createSciNode() {
+      const node = { type: 'sci', parentSlot: null };
+      node.exp = new Slot(node, 'exp');
+      return node;
+    }
+
+    function getNodeSlots(node) {
+      if (node.type === 'frac') return [node.num, node.den];
+      if (node.type === 'mixed') return [node.whole, node.num, node.den];
+      if (node.type === 'sqrt') return [node.rad];
+      if (node.type === 'nthroot') return [node.idx, node.rad];
+      if (node.type === 'pow' || node.type === 'epow' || node.type === 'tenpow' || node.type === 'sci') {
+        return [node.exp];
+      }
+      return [];
+    }
+
+    function cloneNode(node) {
+      if (node.type === 'char') {
+        return createCharNode(node.text, node.kind, node.value);
+      }
+      let copy;
+      if (node.type === 'frac') copy = createFracNode();
+      else if (node.type === 'mixed') copy = createMixedNode();
+      else if (node.type === 'sqrt') copy = createSqrtNode();
+      else if (node.type === 'nthroot') copy = createNthRootNode();
+      else if (node.type === 'pow') copy = createPowNode();
+      else if (node.type === 'epow') copy = createEPowNode();
+      else if (node.type === 'tenpow') copy = createTenPowNode();
+      else if (node.type === 'sci') copy = createSciNode();
+      else return createCharNode('');
+
+      const srcSlots = getNodeSlots(node);
+      const dstSlots = getNodeSlots(copy);
+      for (let i = 0; i < srcSlots.length; i++) {
+        for (const item of srcSlots[i].items) {
+          const c = cloneNode(item);
+          c.parentSlot = dstSlots[i];
+          dstSlots[i].items.push(c);
+        }
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 3. Recursive Descent Parser (Strict (-) vs -, Grouped ×10ⁿ, Exact Math)
+    // =========================================================================
+    const VAR_NAMES = ['x', 'y', 'z', 't', 'a', 'b', 'c'];
+
+    function tokenizeSlot(slot) {
+      const tokens = [];
+      const items = slot.items;
+      let i = 0;
+      while (i < items.length) {
+        const node = items[i];
+        if (node.type === 'char') {
+          if (node.kind === 'digit' || node.kind === 'dot') {
+            let str = '';
+            let dotCount = 0;
+            while (i < items.length && items[i].type === 'char' && (items[i].kind === 'digit' || items[i].kind === 'dot')) {
+              if (items[i].kind === 'dot') dotCount++;
+              str += items[i].value;
+              i++;
+            }
+            if (dotCount > 1 || str === '.') throw new CalcError('SYNTAX ERROR');
+            tokens.push({ type: 'NUM', raw: str, hasDot: dotCount > 0 });
+            continue;
+          }
+          if (node.kind === 'neg') {
+            tokens.push({ type: 'NEG' });
+          } else if (node.kind === 'op') {
+            tokens.push({ type: 'OP', op: node.value });
+          } else if (node.kind === 'lparen') {
+            tokens.push({ type: 'LPAREN' });
+          } else if (node.kind === 'rparen') {
+            tokens.push({ type: 'RPAREN' });
+          } else if (node.kind === 'func') {
+            tokens.push({ type: 'FUNC', fn: node.value });
+          } else if (node.kind === 'var') {
+            tokens.push({ type: 'VAR', name: node.value });
+          } else if (node.kind === 'const') {
+            tokens.push({ type: 'CONST', name: node.value });
+          } else if (node.kind === 'sto') {
+            tokens.push({ type: 'STO' });
+          } else if (node.kind === 'pct') {
+            tokens.push({ type: 'PCT' });
+          } else {
+            throw new CalcError('SYNTAX ERROR');
+          }
+          i++;
+        } else {
+          tokens.push({ type: 'NODE', node });
+          i++;
+        }
+      }
+      return tokens;
+    }
+
+    function canStartImplicitMul(tok) {
+      if (!tok) return false;
+      if (tok.type === 'LPAREN' || tok.type === 'FUNC' || tok.type === 'VAR' || tok.type === 'CONST') return true;
+      if (tok.type === 'NODE') {
+        const t = tok.node.type;
+        return t === 'sqrt' || t === 'nthroot' || t === 'epow' || t === 'tenpow' || t === 'frac' || t === 'mixed';
+      }
+      return false;
+    }
+
+    function evaluateSlot(slot, env) {
+      const tokens = tokenizeSlot(slot);
+      if (tokens.length === 0) throw new CalcError('SYNTAX ERROR');
+      let pos = 0;
+
+      const peek = () => tokens[pos] || null;
+      const consume = () => tokens[pos++];
+
+      function parseAssignment() {
+        const val = parseAddSub();
+        if (peek() && peek().type === 'STO') {
+          consume();
+          const target = peek();
+          if (!target || target.type !== 'VAR' || !VAR_NAMES.includes(target.name)) {
+            throw new CalcError('SYNTAX ERROR');
+          }
+          consume();
+          if (peek() !== null) throw new CalcError('SYNTAX ERROR');
+          return { val, storeTo: target.name };
+        }
+        return { val, storeTo: null };
+      }
+
+      function parseAddSub() {
+        let left = parseMulDiv();
+        while (peek() && peek().type === 'OP' && (peek().op === '+' || peek().op === '-')) {
+          const op = consume().op;
+          const right = parseMulDiv();
+          left = op === '+' ? valAdd(left, right) : valSub(left, right);
+        }
+        return left;
+      }
+
+      function parseMulDiv() {
+        let left = parseUnary();
+        while (peek()) {
+          if (peek().type === 'OP' && (peek().op === '*' || peek().op === '/')) {
+            const op = consume().op;
+            const right = parseUnary();
+            left = op === '*' ? valMul(left, right) : valDiv(left, right);
+          } else if (canStartImplicitMul(peek())) {
+            const right = parseUnary();
+            left = valMul(left, right);
+          } else {
+            break;
+          }
+        }
+        return left;
+      }
+
+      function parseUnary() {
+        if (peek() && peek().type === 'NEG') {
+          consume();
+          return valNeg(parseUnary());
+        }
+        if (peek() && peek().type === 'OP' && peek().op === '-') {
+          throw new CalcError('SYNTAX ERROR');
+        }
+        return parsePower();
+      }
+
+      function parsePower() {
+        let base = parsePostfix();
+        while (peek() && peek().type === 'NODE' && peek().node.type === 'pow') {
+          const pNode = consume().node;
+          const expVal = evaluateSlot(pNode.exp, env).val;
+          base = valPow(base, expVal);
+        }
+        return base;
+      }
+
+      function parsePostfix() {
+        let val = parsePrimary();
+        if (peek() && peek().type === 'NODE' && peek().node.type === 'sci') {
+          const sNode = consume().node;
+          const expVal = evaluateSlot(sNode.exp, env).val;
+          const pow10 = valPow(makeFrac(10n, 1n), expVal);
+          val = valMul(val, pow10);
+        }
+        while (peek() && peek().type === 'PCT') {
+          consume();
+          val = valDiv(val, makeFrac(100n, 1n));
+        }
+        return val;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new CalcError('SYNTAX ERROR');
+
+        if (tok.type === 'NUM') {
+          consume();
+          if (!tok.hasDot) {
+            return makeFrac(BigInt(tok.raw), 1n);
+          }
+          return makeNum(parseFloat(tok.raw));
+        }
+
+        if (tok.type === 'VAR') {
+          consume();
+          return env.vars[tok.name] || makeFrac(0n, 1n);
+        }
+
+        if (tok.type === 'CONST') {
+          consume();
+          if (tok.name === 'pi') return makeNum(Math.PI);
+          if (tok.name === 'ans') return env.ans;
+          throw new CalcError('SYNTAX ERROR');
+        }
+
+        if (tok.type === 'LPAREN') {
+          consume();
+          const inner = parseAddSub();
+          if (peek() && peek().type === 'RPAREN') {
+            consume();
+          } else if (peek() !== null) {
+            throw new CalcError('SYNTAX ERROR');
+          }
+          return inner;
+        }
+
+        if (tok.type === 'FUNC') {
+          const fn = consume().fn;
+          const arg = parseAddSub();
+          if (peek() && peek().type === 'RPAREN') {
+            consume();
+          } else if (peek() !== null && peek().type !== 'OP' && peek().type !== 'STO') {
+            throw new CalcError('SYNTAX ERROR');
+          }
+          return applyFunc(fn, arg, env.degMode);
+        }
+
+        if (tok.type === 'NODE') {
+          const node = consume().node;
+          if (node.type === 'frac') {
+            const num = evaluateSlot(node.num, env).val;
+            const den = evaluateSlot(node.den, env).val;
+            return valDiv(num, den);
+          }
+          if (node.type === 'mixed') {
+            const whole = evaluateSlot(node.whole, env).val;
+            const num = evaluateSlot(node.num, env).val;
+            const den = evaluateSlot(node.den, env).val;
+            const fracPart = valDiv(num, den);
+            const sign = toFloat(whole) < 0 ? -1 : 1;
+            return sign < 0 ? valSub(whole, fracPart) : valAdd(whole, fracPart);
+          }
+          if (node.type === 'sqrt') {
+            const rad = evaluateSlot(node.rad, env).val;
+            return valSqrt(rad);
+          }
+          if (node.type === 'nthroot') {
+            const idx = evaluateSlot(node.idx, env).val;
+            const rad = evaluateSlot(node.rad, env).val;
+            const idxF = toFloat(idx);
+            if (idxF === 0) throw new CalcError('DIVIDE BY 0');
+            const radF = toFloat(rad);
+            if (radF < 0) {
+              if (Number.isInteger(idxF) && Math.abs(idxF) % 2 === 1) {
+                return makeNum(-Math.pow(-radF, 1 / idxF));
+              }
+              throw new CalcError('DOMAIN ERROR');
+            }
+            return makeNum(Math.pow(radF, 1 / idxF));
+          }
+          if (node.type === 'epow') {
+            const exp = evaluateSlot(node.exp, env).val;
+            return makeNum(Math.exp(toFloat(exp)));
+          }
+          if (node.type === 'tenpow') {
+            const exp = evaluateSlot(node.exp, env).val;
+            return valPow(makeFrac(10n, 1n), exp);
+          }
+          if (node.type === 'sci') {
+            const exp = evaluateSlot(node.exp, env).val;
+            return valPow(makeFrac(10n, 1n), exp);
+          }
+        }
+
+        throw new CalcError('SYNTAX ERROR');
+      }
+
+      const result = parseAssignment();
+      if (pos < tokens.length) throw new CalcError('SYNTAX ERROR');
+      return result;
+    }
+
+    function applyFunc(fn, arg, degMode) {
+      const x = toFloat(arg);
+      const toRad = degMode ? Math.PI / 180 : 1;
+      const fromRad = degMode ? 180 / Math.PI : 1;
+      switch (fn) {
+        case 'log':
+          if (x <= 0) throw new CalcError('DOMAIN ERROR');
+          return makeNum(Math.log10(x));
+        case 'ln':
+          if (x <= 0) throw new CalcError('DOMAIN ERROR');
+          return makeNum(Math.log(x));
+        case 'sin': return makeNum(Math.sin(x * toRad));
+        case 'cos': return makeNum(Math.cos(x * toRad));
+        case 'tan': return makeNum(Math.tan(x * toRad));
+        case 'asin':
+          if (x < -1 || x > 1) throw new CalcError('DOMAIN ERROR');
+          return makeNum(Math.asin(x) * fromRad);
+        case 'acos':
+          if (x < -1 || x > 1) throw new CalcError('DOMAIN ERROR');
+          return makeNum(Math.acos(x) * fromRad);
+        case 'atan': return makeNum(Math.atan(x) * fromRad);
+        default: throw new CalcError('SYNTAX ERROR');
+      }
+    }
+
+    // =========================================================================
+    // 4. Calculator State & Mode Settings
+    // =========================================================================
+    const state = {
+      root: new Slot(null, 'root'),
+      cursor: { slot: null, index: 0 },
+      is2nd: false,
+      isInsert: false,
+      screen: 'home',
+      errorMsg: '',
+      mode: {
+        angle: 'DEG',
+        notation: 'NORM',
+        decimals: 'FLOAT',
+        mathprint: true
+      },
+      modeCursor: { row: 0, col: 0 },
+      recallIdx: 0,
+      history: [],
+      historySel: null,
+      ans: makeFrac(0n, 1n),
+      vars: {
+        x: makeFrac(0n, 1n),
+        y: makeFrac(0n, 1n),
+        z: makeFrac(0n, 1n),
+        t: makeFrac(0n, 1n),
+        a: makeFrac(0n, 1n),
+        b: makeFrac(0n, 1n),
+        c: makeFrac(0n, 1n)
+      },
+      lastKeyWasVar: false
+    };
+    state.cursor.slot = state.root;
+
+    const MODE_ROWS = [
+      { key: 'angle', options: ['DEG', 'RAD'] },
+      { key: 'notation', options: ['NORM', 'SCI', 'ENG'] },
+      { key: 'decimals', options: ['FLOAT', 0, 1, 2, 3, 4, 5, 6, 7, 8, 9] },
+      { key: 'mathprint', options: ['CLASSIC', 'MATHPRINT'] }
+    ];
+
+    const lcdViewport = document.getElementById('lcdViewport');
+    const ind2nd = document.getElementById('ind2nd');
+    const indIns = document.getElementById('indIns');
+    const indNot = document.getElementById('indNot');
+    const indDeg = document.getElementById('indDeg');
+    const indMP = document.getElementById('indMP');
+
+    // =========================================================================
+    // 5. Tree Editing & 2D Cursor Navigation
+    // =========================================================================
+    function insertNode(node) {
+      const { slot, index } = state.cursor;
+      node.parentSlot = slot;
+      slot.items.splice(index, 0, node);
+      state.cursor.index = index + 1;
+    }
+
+    function insertChar(text, kind = 'char', value = text) {
+      insertNode(createCharNode(text, kind, value));
+    }
+
+    function insertFullPrecisionNumber(val) {
+      if (val.kind === 'frac' && val.d !== 1n && state.mode.mathprint) {
+        const f = createFracNode();
+        const nStr = String(val.n);
+        for (const ch of nStr) {
+          const c = ch === '-' ? createCharNode('-', 'neg', '-') : createCharNode(ch, 'digit', ch);
+          c.parentSlot = f.num;
+          f.num.items.push(c);
+        }
+        const dStr = String(val.d);
+        for (const ch of dStr) {
+          const c = createCharNode(ch, 'digit', ch);
+          c.parentSlot = f.den;
+          f.den.items.push(c);
+        }
+        insertNode(f);
+        return;
+      }
+      const num = toFloat(val);
+      const str = String(num);
+      for (const ch of str) {
+        if (ch === '-') insertChar('-', 'neg', '-');
+        else if (ch === '.') insertChar('.', 'dot', '.');
+        else if (ch === 'e' || ch === 'E') {
+          const s = createSciNode();
+          insertNode(s);
+          const rest = str.slice(str.indexOf(ch) + 1);
+          for (const rc of rest) {
+            if (rc === '+') continue;
+            const c = rc === '-' ? createCharNode('-', 'neg', '-') : createCharNode(rc, 'digit', rc);
+            c.parentSlot = s.exp;
+            s.exp.items.push(c);
+          }
+          break;
+        } else {
+          insertChar(ch, 'digit', ch);
+        }
+      }
+    }
+
+    function moveLeft() {
+      const { slot, index } = state.cursor;
+      if (index > 0) {
+        const prev = slot.items[index - 1];
+        const childSlots = getNodeSlots(prev);
+        if (childSlots.length > 0) {
+          const target = childSlots[childSlots.length - 1];
+          state.cursor = { slot: target, index: target.items.length };
+        } else {
+          state.cursor.index = index - 1;
+        }
+        return;
+      }
+      if (slot.parentNode) {
+        const pNode = slot.parentNode;
+        const siblings = getNodeSlots(pNode);
+        const sIdx = siblings.indexOf(slot);
+        if (sIdx > 0) {
+          const prevSlot = siblings[sIdx - 1];
+          state.cursor = { slot: prevSlot, index: prevSlot.items.length };
+        } else {
+          const pSlot = pNode.parentSlot;
+          const nIdx = pSlot.items.indexOf(pNode);
+          state.cursor = { slot: pSlot, index: nIdx };
+        }
+      }
+    }
+
+    function moveRight() {
+      const { slot, index } = state.cursor;
+      if (index < slot.items.length) {
+        const next = slot.items[index];
+        const childSlots = getNodeSlots(next);
+        if (childSlots.length > 0) {
+          state.cursor = { slot: childSlots[0], index: 0 };
+        } else {
+          state.cursor.index = index + 1;
+        }
+        return;
+      }
+      if (slot.parentNode) {
+        const pNode = slot.parentNode;
+        const siblings = getNodeSlots(pNode);
+        const sIdx = siblings.indexOf(slot);
+        if (sIdx < siblings.length - 1) {
+          state.cursor = { slot: siblings[sIdx + 1], index: 0 };
+        } else {
+          const pSlot = pNode.parentSlot;
+          const nIdx = pSlot.items.indexOf(pNode);
+          state.cursor = { slot: pSlot, index: nIdx + 1 };
+        }
+      }
+    }
+
+    function moveUp() {
+      let curr = state.cursor.slot;
+      while (curr && curr.parentNode) {
+        const pNode = curr.parentNode;
+        if ((pNode.type === 'frac' || pNode.type === 'mixed') && curr === pNode.den) {
+          state.cursor = { slot: pNode.num, index: Math.min(state.cursor.index, pNode.num.items.length) };
+          return;
+        }
+        curr = pNode.parentSlot;
+      }
+      const totalItems = state.history.length * 2;
+      if (totalItems === 0) return;
+      if (state.historySel === null) {
+        state.historySel = totalItems - 1;
+      } else if (state.historySel > 0) {
+        state.historySel--;
+      }
+    }
+
+    function moveDown() {
+      if (state.historySel !== null) {
+        const totalItems = state.history.length * 2;
+        if (state.historySel < totalItems - 1) {
+          state.historySel++;
+        } else {
+          state.historySel = null;
+        }
+        return;
+      }
+      let curr = state.cursor.slot;
+      while (curr && curr.parentNode) {
+        const pNode = curr.parentNode;
+        if ((pNode.type === 'frac' || pNode.type === 'mixed') && curr === pNode.num) {
+          state.cursor = { slot: pNode.den, index: Math.min(state.cursor.index, pNode.den.items.length) };
+          return;
+        }
+        if (pNode.type === 'pow' || pNode.type === 'epow' || pNode.type === 'tenpow' || pNode.type === 'sci') {
+          const pSlot = pNode.parentSlot;
+          const nIdx = pSlot.items.indexOf(pNode);
+          state.cursor = { slot: pSlot, index: nIdx + 1 };
+          return;
+        }
+        curr = pNode.parentSlot;
+      }
+    }
+
+    function deleteAtCursor() {
+      const { slot, index } = state.cursor;
+      if (index > 0) {
+        slot.items.splice(index - 1, 1);
+        state.cursor.index = index - 1;
+        return;
+      }
+      if (slot.parentNode) {
+        const pNode = slot.parentNode;
+        const pSlot = pNode.parentSlot;
+        const nIdx = pSlot.items.indexOf(pNode);
+        pSlot.items.splice(nIdx, 1);
+        state.cursor = { slot: pSlot, index: nIdx };
+      }
+    }
+
+    // =========================================================================
+    // 6. Result Formatting (Exact Fractions, Mixed Numbers, NORM/SCI/ENG)
+    // =========================================================================
+    function formatDecimalNumber(num) {
+      if (Object.is(num, -0) || Math.abs(num) === 0) num = 0;
+      const { notation, decimals } = state.mode;
+      const abs = Math.abs(num);
+
+      if (notation === 'SCI' || (notation === 'NORM' && abs !== 0 && (abs >= 1e10 || abs < 1e-3))) {
+        const exp = num === 0 ? 0 : Math.floor(Math.log10(abs));
+        const mant = num === 0 ? 0 : num / Math.pow(10, exp);
+        const mStr = decimals === 'FLOAT'
+          ? String(Number(mant.toPrecision(10)))
+          : mant.toFixed(decimals);
+        return `${mStr}×10^${exp}`;
+      }
+
+      if (notation === 'ENG') {
+        const rawExp = num === 0 ? 0 : Math.floor(Math.log10(abs));
+        const engExp = Math.floor(rawExp / 3) * 3;
+        const mant = num === 0 ? 0 : num / Math.pow(10, engExp);
+        const mStr = decimals === 'FLOAT'
+          ? String(Number(mant.toPrecision(10)))
+          : mant.toFixed(decimals);
+        return `${mStr}×10^${engExp}`;
+      }
+
+      if (decimals === 'FLOAT') {
+        return String(Number(num.toPrecision(10)));
+      }
+      return num.toFixed(decimals);
+    }
+
+    function renderResultDOM(val, displayMode) {
+      const container = document.createElement('span');
+      container.style.display = 'inline-flex';
+      container.style.alignItems = 'center';
+
+      const wantExact =
+        (displayMode === 'frac' || displayMode === 'mixed' ||
+        (displayMode === 'auto' && state.mode.mathprint && state.mode.notation === 'NORM' && state.mode.decimals === 'FLOAT'));
+
+      let fracVal = null;
+      if (wantExact) {
+        if (val.kind === 'frac') fracVal = val;
+        else if (displayMode === 'frac' || displayMode === 'mixed') fracVal = floatToExactFrac(val.v);
+      }
+
+      if (fracVal && fracVal.d !== 1n) {
+        const neg = fracVal.n < 0n;
+        const absN = bigAbs(fracVal.n);
+        const d = fracVal.d;
+
+        if (displayMode === 'mixed' && absN > d) {
+          const whole = absN / d;
+          const rem = absN % d;
+          if (!state.mode.mathprint) {
+            container.textContent = `${neg ? '-' : ''}${whole} ${rem}/${d}`;
+            return container;
+          }
+          const wrap = document.createElement('span');
+          wrap.className = 'mp-mixed';
+          const wSpan = document.createElement('span');
+          wSpan.textContent = `${neg ? '-' : ''}${whole}`;
+          const fWrap = document.createElement('span');
+          fWrap.className = 'mp-frac';
+          const fNum = document.createElement('span');
+          fNum.className = 'mp-frac-num';
+          fNum.textContent = String(rem);
+          const fDen = document.createElement('span');
+          fDen.className = 'mp-frac-den';
+          fDen.textContent = String(d);
+          fWrap.append(fNum, fDen);
+          wrap.append(wSpan, fWrap);
+          container.appendChild(wrap);
+          return container;
+        }
+
+        if (!state.mode.mathprint) {
+          container.textContent = `${neg ? '-' : ''}${absN}/${d}`;
+          return container;
+        }
+
+        if (neg) {
+          const sign = document.createElement('span');
+          sign.textContent = '-';
+          container.appendChild(sign);
+        }
+        const fWrap = document.createElement('span');
+        fWrap.className = 'mp-frac';
+        const fNum = document.createElement('span');
+        fNum.className = 'mp-frac-num';
+        fNum.textContent = String(absN);
+        const fDen = document.createElement('span');
+        fDen.className = 'mp-frac-den';
+        fDen.textContent = String(d);
+        fWrap.append(fNum, fDen);
+        container.appendChild(fWrap);
+        return container;
+      }
+
+      const str = formatDecimalNumber(toFloat(val));
+      if (str.includes('×10^')) {
+        const [mant, exp] = str.split('×10^');
+        const mSpan = document.createElement('span');
+        mSpan.textContent = `${mant}×10`;
+        const eSpan = document.createElement('span');
+        eSpan.className = 'mp-pow';
+        eSpan.textContent = exp;
+        container.append(mSpan, eSpan);
+      } else {
+        container.textContent = str;
+      }
+      return container;
+    }
+
+    // =========================================================================
+    // 7. DOM Renderer for MathPrint Tree & LCD Screens
+    // =========================================================================
+    function renderSlot(slot, showCursor) {
+      const el = document.createElement('span');
+      el.className = 'mp-slot';
+      const isCursorHere = showCursor && state.cursor.slot === slot;
+
+      if (slot.items.length === 0 && slot.role !== 'root' && !isCursorHere) {
+        el.classList.add('empty-box');
+      }
+
+      for (let i = 0; i <= slot.items.length; i++) {
+        if (isCursorHere && state.cursor.index === i) {
+          const cur = document.createElement('span');
+          cur.className = 'mp-cursor' + (state.isInsert ? ' insert-mode' : '');
+          el.appendChild(cur);
+        }
+        if (i < slot.items.length) {
+          el.appendChild(renderNode(slot.items[i], showCursor));
+        }
+      }
+      return el;
+    }
+
+    function renderNode(node, showCursor) {
+      if (node.type === 'char') {
+        const span = document.createElement('span');
+        span.className = node.kind === 'neg' ? 'mp-char mp-neg' : 'mp-char';
+        span.textContent = node.text;
+        return span;
+      }
+      if (node.type === 'frac') {
+        const wrap = document.createElement('span');
+        wrap.className = 'mp-frac';
+        const num = document.createElement('span');
+        num.className = 'mp-frac-num';
+        num.appendChild(renderSlot(node.num, showCursor));
+        const den = document.createElement('span');
+        den.className = 'mp-frac-den';
+        den.appendChild(renderSlot(node.den, showCursor));
+        wrap.append(num, den);
+        return wrap;
+      }
+      if (node.type === 'mixed') {
+        const wrap = document.createElement('span');
+        wrap.className = 'mp-mixed';
+        wrap.appendChild(renderSlot(node.whole, showCursor));
+        const frac = document.createElement('span');
+        frac.className = 'mp-frac';
+        const num = document.createElement('span');
+        num.className = 'mp-frac-num';
+        num.appendChild(renderSlot(node.num, showCursor));
+        const den = document.createElement('span');
+        den.className = 'mp-frac-den';
+        den.appendChild(renderSlot(node.den, showCursor));
+        frac.append(num, den);
+        wrap.appendChild(frac);
+        return wrap;
+      }
+      if (node.type === 'sqrt') {
+        const wrap = document.createElement('span');
+        wrap.className = 'mp-sqrt';
+        const sign = document.createElement('span');
+        sign.className = 'mp-rad-sign';
+        sign.textContent = '√';
+        const body = document.createElement('span');
+        body.className = 'mp-rad-body';
+        body.appendChild(renderSlot(node.rad, showCursor));
+        wrap.append(sign, body);
+        return wrap;
+      }
+      if (node.type === 'nthroot') {
+        const wrap = document.createElement('span');
+        wrap.className = 'mp-sqrt';
+        const idx = document.createElement('span');
+        idx.className = 'mp-root-index';
+        idx.appendChild(renderSlot(node.idx, showCursor));
+        const sign = document.createElement('span');
+        sign.className = 'mp-rad-sign';
+        sign.textContent = '√';
+        const body = document.createElement('span');
+        body.className = 'mp-rad-body';
+        body.appendChild(renderSlot(node.rad, showCursor));
+        wrap.append(idx, sign, body);
+        return wrap;
+      }
+      if (node.type === 'pow') {
+        const wrap = document.createElement('span');
+        wrap.className = 'mp-pow';
+        wrap.appendChild(renderSlot(node.exp, showCursor));
+        return wrap;
+      }
+      if (node.type === 'epow' || node.type === 'tenpow' || node.type === 'sci') {
+        const wrap = document.createElement('span');
+        wrap.className = 'mp-base-pow';
+        const base = document.createElement('span');
+        base.textContent = node.type === 'epow' ? 'e' : (node.type === 'tenpow' ? '10' : '×10');
+        const exp = document.createElement('span');
+        exp.className = 'mp-pow';
+        exp.appendChild(renderSlot(node.exp, showCursor));
+        wrap.append(base, exp);
+        return wrap;
+      }
+      return document.createTextNode('');
+    }
+
+    function renderLCD() {
+      ind2nd.classList.toggle('active', state.is2nd);
+      indIns.classList.toggle('active', state.isInsert);
+      indDeg.textContent = state.mode.angle;
+      indMP.textContent = state.mode.mathprint ? 'MATHPRINT' : 'CLASSIC';
+      indNot.textContent = state.mode.notation === 'NORM' ? 'SCI' : state.mode.notation;
+      indNot.classList.toggle('active', state.mode.notation !== 'NORM');
+
+      lcdViewport.innerHTML = '';
+
+      if (state.screen === 'error') {
+        const box = document.createElement('div');
+        box.className = 'lcd-error-box';
+        const title = document.createElement('div');
+        title.className = 'lcd-error-title';
+        title.textContent = state.errorMsg;
+        const sub = document.createElement('div');
+        sub.className = 'lcd-error-sub';
+        sub.textContent = 'Press CLEAR to edit';
+        box.append(title, sub);
+        lcdViewport.appendChild(box);
+        return;
+      }
+
+      if (state.screen === 'mode') {
+        const ov = document.createElement('div');
+        ov.className = 'lcd-overlay';
+        MODE_ROWS.forEach((rowDef, rIdx) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'lcd-mode-row';
+          rowDef.options.forEach((opt, cIdx) => {
+            const sp = document.createElement('span');
+            sp.className = 'lcd-mode-opt';
+            sp.textContent = String(opt);
+            const currentVal = rowDef.key === 'mathprint'
+              ? (state.mode.mathprint ? 'MATHPRINT' : 'CLASSIC')
+              : state.mode[rowDef.key];
+            if (currentVal === opt) sp.classList.add('chosen');
+            if (state.modeCursor.row === rIdx && state.modeCursor.col === cIdx) {
+              sp.classList.add('focused');
+            }
+            sp.addEventListener('click', () => {
+              state.modeCursor = { row: rIdx, col: cIdx };
+              applyModeSelection();
+              renderLCD();
+            });
+            rowEl.appendChild(sp);
+          });
+          ov.appendChild(rowEl);
+        });
+        lcdViewport.appendChild(ov);
+        return;
+      }
+
+      if (state.screen === 'recall') {
+        const ov = document.createElement('div');
+        ov.className = 'lcd-overlay';
+        const hdr = document.createElement('div');
+        hdr.textContent = 'RECALL VAR (◄► & ENTER):';
+        const vRow = document.createElement('div');
+        vRow.className = 'lcd-mode-row';
+        VAR_NAMES.forEach((v, idx) => {
+          const sp = document.createElement('span');
+          sp.className = 'lcd-mode-opt' + (idx === state.recallIdx ? ' chosen' : '');
+          sp.textContent = v;
+          sp.addEventListener('click', () => {
+            state.recallIdx = idx;
+            confirmRecall();
+          });
+          vRow.appendChild(sp);
+        });
+        const preview = document.createElement('div');
+        const chosenVar = VAR_NAMES[state.recallIdx];
+        preview.textContent = `${chosenVar} = ${formatDecimalNumber(toFloat(state.vars[chosenVar]))}`;
+        ov.append(hdr, vRow, preview);
+        lcdViewport.appendChild(ov);
+        return;
+      }
+
+      const startIdx = Math.max(0, state.history.length - 4);
+      for (let i = startIdx; i < state.history.length; i++) {
+        const item = state.history[i];
+        const row = document.createElement('div');
+        row.className = 'lcd-history-item';
+
+        const exprDiv = document.createElement('div');
+        exprDiv.className = 'lcd-expr';
+        if (state.historySel === i * 2) exprDiv.classList.add('lcd-selected');
+        exprDiv.appendChild(renderSlot(item.tree, false));
+
+        const resDiv = document.createElement('div');
+        resDiv.className = 'lcd-result';
+        if (state.historySel === i * 2 + 1) resDiv.classList.add('lcd-selected');
+        resDiv.appendChild(renderResultDOM(item.rawVal, item.displayMode));
+
+        row.append(exprDiv, resDiv);
+        lcdViewport.appendChild(row);
+      }
+
+      const activeLine = document.createElement('div');
+      activeLine.className = 'lcd-active-line';
+      activeLine.appendChild(renderSlot(state.root, state.historySel === null));
+      lcdViewport.appendChild(activeLine);
+
+      if (state.historySel === null) {
+        lcdViewport.scrollTop = lcdViewport.scrollHeight;
+      } else {
+        const selEl = lcdViewport.querySelector('.lcd-selected');
+        if (selEl) selEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function applyModeSelection() {
+      const rowDef = MODE_ROWS[state.modeCursor.row];
+      const opt = rowDef.options[state.modeCursor.col];
+      if (rowDef.key === 'mathprint') {
+        state.mode.mathprint = (opt === 'MATHPRINT');
+      } else {
+        state.mode[rowDef.key] = opt;
+      }
+    }
+
+    function confirmRecall() {
+      const vName = VAR_NAMES[state.recallIdx];
+      state.screen = 'home';
+      insertFullPrecisionNumber(state.vars[vName]);
+      renderLCD();
+    }
+
+    // =========================================================================
+    // 8. Complete Key Handler
+    // =========================================================================
+    function handleKey(key) {
+      if (key === '2nd') {
+        state.is2nd = !state.is2nd;
+        renderLCD();
+        return;
+      }
+
+      const second = state.is2nd;
+      if (key !== 'up' && key !== 'down' && key !== 'left' && key !== 'right') {
+        state.is2nd = false;
+      }
+
+      if (key === 'mode' && second) {
+        state.screen = 'home';
+        state.historySel = null;
+        renderLCD();
+        return;
+      }
+
+      if (state.screen === 'error') {
+        state.screen = 'home';
+        renderLCD();
+        return;
+      }
+
+      if (state.screen === 'mode') {
+        if (key === 'clear' || key === 'mode') {
+          state.screen = 'home';
+        } else if (key === 'up') {
+          state.modeCursor.row = (state.modeCursor.row + MODE_ROWS.length - 1) % MODE_ROWS.length;
+          state.modeCursor.col = Math.min(state.modeCursor.col, MODE_ROWS[state.modeCursor.row].options.length - 1);
+        } else if (key === 'down') {
+          state.modeCursor.row = (state.modeCursor.row + 1) % MODE_ROWS.length;
+          state.modeCursor.col = Math.min(state.modeCursor.col, MODE_ROWS[state.modeCursor.row].options.length - 1);
+        } else if (key === 'left') {
+          const len = MODE_ROWS[state.modeCursor.row].options.length;
+          state.modeCursor.col = (state.modeCursor.col + len - 1) % len;
+        } else if (key === 'right') {
+          const len = MODE_ROWS[state.modeCursor.row].options.length;
+          state.modeCursor.col = (state.modeCursor.col + 1) % len;
+        } else if (key === 'enter') {
+          applyModeSelection();
+        }
+        renderLCD();
+        return;
+      }
+
+      if (state.screen === 'recall') {
+        if (key === 'clear') {
+          state.screen = 'home';
+        } else if (key === 'left' || key === 'up') {
+          state.recallIdx = (state.recallIdx + VAR_NAMES.length - 1) % VAR_NAMES.length;
+        } else if (key === 'right' || key === 'down' || key === 'var') {
+          state.recallIdx = (state.recallIdx + 1) % VAR_NAMES.length;
+        } else if (key === 'enter') {
+          confirmRecall();
+          return;
+        }
+        renderLCD();
+        return;
+      }
+
+      if (state.historySel !== null) {
+        if (key === 'enter') {
+          const histIdx = Math.floor(state.historySel / 2);
+          const isRes = (state.historySel % 2 === 1);
+          const item = state.history[histIdx];
+          state.historySel = null;
+          if (isRes) {
+            insertFullPrecisionNumber(item.rawVal);
+          } else {
+            for (const node of item.tree.items) {
+              insertNode(cloneNode(node));
+            }
+          }
+          renderLCD();
+          return;
+        } else if (key !== 'up' && key !== 'down') {
+          state.historySel = null;
+        }
+      }
+
+      const prevWasVar = state.lastKeyWasVar;
+      state.lastKeyWasVar = false;
+
+      if (state.root.items.length === 0 && (key === '+' || key === '-' || key === '*' || key === '/' || key === '^' || key === 'sq' || key === 'inv')) {
+        if (!second) {
+          insertChar('ans', 'const', 'ans');
+        }
+      }
+
+      switch (key) {
+        case 'left': moveLeft(); break;
+        case 'right': moveRight(); break;
+        case 'up': moveUp(); break;
+        case 'down': moveDown(); break;
+
+        case 'del':
+          if (second) {
+            state.isInsert = !state.isInsert;
+          } else {
+            deleteAtCursor();
+          }
+          break;
+
+        case 'clear':
+          if (state.root.items.length > 0) {
+            state.root = new Slot(null, 'root');
+            state.cursor = { slot: state.root, index: 0 };
+          } else {
+            state.history = [];
+          }
+          break;
+
+        case 'mode':
+          state.screen = 'mode';
+          state.modeCursor = { row: 0, col: state.mode.angle === 'DEG' ? 0 : 1 };
+          break;
+
+        case 'log':
+          if (second) {
+            const tp = createTenPowNode();
+            insertNode(tp);
+            state.cursor = { slot: tp.exp, index: 0 };
+          } else {
+            insertChar('log(', 'func', 'log');
+          }
+          break;
+
+        case 'ln':
+          if (second) {
+            const ep = createEPowNode();
+            insertNode(ep);
+            state.cursor = { slot: ep.exp, index: 0 };
+          } else {
+            insertChar('ln(', 'func', 'ln');
+          }
+          break;
+
+        case 'nd':
+          if (second) {
+            const m = createMixedNode();
+            insertNode(m);
+            state.cursor = { slot: m.whole, index: 0 };
+          } else {
+            const f = createFracNode();
+            const { slot, index } = state.cursor;
+            let start = index;
+            while (start > 0 && slot.items[start - 1].type === 'char' &&
+                  (slot.items[start - 1].kind === 'digit' || slot.items[start - 1].kind === 'dot')) {
+              start--;
+            }
+            if (start < index) {
+              const pulled = slot.items.splice(start, index - start);
+              state.cursor.index = start;
+              for (const p of pulled) {
+                p.parentSlot = f.num;
+                f.num.items.push(p);
+              }
+              insertNode(f);
+              state.cursor = { slot: f.den, index: 0 };
+            } else {
+              insertNode(f);
+              state.cursor = { slot: f.num, index: 0 };
+            }
+          }
+          break;
+
+        case 'x10n':
+          if (second) {
+            if (state.history.length > 0) {
+              const last = state.history[state.history.length - 1];
+              last.displayMode = (last.displayMode === 'mixed') ? 'frac' : 'mixed';
+            }
+          } else {
+            const s = createSciNode();
+            insertNode(s);
+            state.cursor = { slot: s.exp, index: 0 };
+          }
+          break;
+
+        case 'table':
+          if (second) {
+            if (state.history.length > 0) {
+              const last = state.history[state.history.length - 1];
+              last.displayMode = (last.displayMode === 'dec') ? 'frac' : 'dec';
+            }
+          }
+          break;
+
+        case 'pi':
+          if (!second) insertChar('π', 'const', 'pi');
+          break;
+
+        case 'sin': insertChar(second ? 'sin⁻¹(' : 'sin(', 'func', second ? 'asin' : 'sin'); break;
+        case 'cos': insertChar(second ? 'cos⁻¹(' : 'cos(', 'func', second ? 'acos' : 'cos'); break;
+        case 'tan': insertChar(second ? 'tan⁻¹(' : 'tan(', 'func', second ? 'atan' : 'tan'); break;
+
+        case '^':
+          if (second) {
+            const nr = createNthRootNode();
+            insertNode(nr);
+            state.cursor = { slot: nr.idx, index: 0 };
+          } else {
+            const p = createPowNode();
+            insertNode(p);
+            state.cursor = { slot: p.exp, index: 0 };
+          }
+          break;
+
+        case 'sq':
+          if (second) {
+            const s = createSqrtNode();
+            insertNode(s);
+            state.cursor = { slot: s.rad, index: 0 };
+          } else {
+            const p = createPowNode();
+            const two = createCharNode('2', 'digit', '2');
+            two.parentSlot = p.exp;
+            p.exp.items.push(two);
+            insertNode(p);
+          }
+          break;
+
+        case 'inv': {
+          const p = createPowNode();
+          const neg = createCharNode('-', 'neg', '-');
+          const one = createCharNode('1', 'digit', '1');
+          neg.parentSlot = p.exp;
+          one.parentSlot = p.exp;
+          p.exp.items.push(neg, one);
+          insertNode(p);
+          break;
+        }
+
+        case '(':
+          if (second) insertChar('%', 'pct', '%');
+          else insertChar('(', 'lparen', '(');
+          break;
+
+        case ')': insertChar(')', 'rparen', ')'); break;
+        case '/': insertChar('÷', 'op', '/'); break;
+        case '*': insertChar('×', 'op', '*'); break;
+        case '-': insertChar('−', 'op', '-'); break;
+        case '+': insertChar('+', 'op', '+'); break;
+
+        case 'neg':
+          if (second) {
+            insertChar('ans', 'const', 'ans');
+          } else {
+            insertChar('-', 'neg', '-');
+          }
+          break;
+
+        case '.':
+          if (!second) insertChar('.', 'dot', '.');
+          break;
+
+        case 'var':
+          if (second) {
+            for (const v of VAR_NAMES) state.vars[v] = makeFrac(0n, 1n);
+            state.history.push({
+              tree: (() => {
+                const s = new Slot();
+                s.items.push(createCharNode('Vars Cleared', 'char', ''));
+                return s;
+              })(),
+              rawVal: makeFrac(0n, 1n),
+              displayMode: 'dec'
+            });
+          } else {
+            const { slot, index } = state.cursor;
+            if (prevWasVar && index > 0 && slot.items[index - 1].kind === 'var') {
+              const curName = slot.items[index - 1].value;
+              const nextName = VAR_NAMES[(VAR_NAMES.indexOf(curName) + 1) % VAR_NAMES.length];
+              slot.items[index - 1].text = nextName;
+              slot.items[index - 1].value = nextName;
+            } else {
+              insertChar('x', 'var', 'x');
+            }
+            state.lastKeyWasVar = true;
+          }
+          break;
+
+        case 'sto':
+          if (second) {
+            state.screen = 'recall';
+            state.recallIdx = 0;
+          } else {
+            if (state.root.items.length === 0) {
+              insertChar('ans', 'const', 'ans');
+            }
+            insertChar('→', 'sto', '→');
+            insertChar('x', 'var', 'x');
+            state.lastKeyWasVar = true;
+          }
+          break;
+
+        case 'toggle':
+          if (state.history.length > 0) {
+            const last = state.history[state.history.length - 1];
+            const isCurrentlyExact =
+              last.displayMode === 'frac' || last.displayMode === 'mixed' ||
+              (last.displayMode === 'auto' && last.rawVal.kind === 'frac' && last.rawVal.d !== 1n && state.mode.mathprint);
+            last.displayMode = isCurrentlyExact ? 'dec' : 'frac';
+          }
+          break;
+
+        case '0':
+          if (second) {
+            for (const v of VAR_NAMES) state.vars[v] = makeFrac(0n, 1n);
+            state.ans = makeFrac(0n, 1n);
+            state.history = [];
+            state.root = new Slot(null, 'root');
+            state.cursor = { slot: state.root, index: 0 };
+            state.mode = { angle: 'DEG', notation: 'NORM', decimals: 'FLOAT', mathprint: true };
+          } else {
+            insertChar('0', 'digit', '0');
+          }
+          break;
+
+        case 'enter': {
+          if (state.root.items.length === 0) break;
+          try {
+            const env = {
+              degMode: state.mode.angle === 'DEG',
+              ans: state.ans,
+              vars: state.vars
+            };
+            const { val, storeTo } = evaluateSlot(state.root, env);
+            if (storeTo) {
+              state.vars[storeTo] = val;
+            }
+            state.ans = val;
+            state.history.push({
+              tree: state.root,
+              rawVal: val,
+              displayMode: 'auto'
+            });
+            state.root = new Slot(null, 'root');
+            state.cursor = { slot: state.root, index: 0 };
+          } catch (err) {
+            state.screen = 'error';
+            state.errorMsg = err instanceof CalcError ? err.message : 'SYNTAX ERROR';
+          }
+          break;
+        }
+
+        default:
+          if (/^[1-9]$/.test(key)) {
+            insertChar(key, 'digit', key);
+          }
+          break;
+      }
+
+      renderLCD();
+    }
+
+    // =========================================================================
+    // 9. NAPLEX Accuracy Verification Suite (Runs Live Through Engine)
+    // =========================================================================
+    function buildSlotFromSpec(specFn) {
+      const s = new Slot(null, 'root');
+      specFn(s);
+      return s;
+    }
+
+    function pushChars(slot, str) {
+      for (const ch of str) {
+        if (ch >= '0' && ch <= '9') {
+          const c = createCharNode(ch, 'digit', ch); c.parentSlot = slot; slot.items.push(c);
+        } else if (ch === '.') {
+          const c = createCharNode('.', 'dot', '.'); c.parentSlot = slot; slot.items.push(c);
+        } else if (ch === '+') {
+          const c = createCharNode('+', 'op', '+'); c.parentSlot = slot; slot.items.push(c);
+        } else if (ch === '−') {
+          const c = createCharNode('−', 'op', '-'); c.parentSlot = slot; slot.items.push(c);
+        } else if (ch === '×') {
+          const c = createCharNode('×', 'op', '*'); c.parentSlot = slot; slot.items.push(c);
+        } else if (ch === '÷') {
+          const c = createCharNode('÷', 'op', '/'); c.parentSlot = slot; slot.items.push(c);
+        } else if (ch === '(') {
+          const c = createCharNode('(', 'lparen', '('); c.parentSlot = slot; slot.items.push(c);
+        } else if (ch === ')') {
+          const c = createCharNode(')', 'rparen', ')'); c.parentSlot = slot; slot.items.push(c);
+        } else if (ch === '~') {
+          const c = createCharNode('-', 'neg', '-'); c.parentSlot = slot; slot.items.push(c);
+        }
+      }
+    }
+
+    function runNaplexVerification() {
+      const env = { degMode: true, ans: makeFrac(0n, 1n), vars: state.vars };
+      const results = [];
+
+      // Test 1: Cockcroft-Gault Fraction Template
+      try {
+        const s1 = buildSlotFromSpec((root) => {
+          const f = createFracNode();
+          f.parentSlot = root;
+          pushChars(f.num, '(140−65)×70');
+          pushChars(f.den, '72×1.2');
+          root.items.push(f);
+        });
+        const v1 = toFloat(evaluateSlot(s1, env).val);
+        const expected1 = ((140 - 65) * 70) / (72 * 1.2);
+        const pass1 = Math.abs(v1 - expected1) < 1e-7;
+        results.push({
+          title: '1. Cockcroft-Gault Fraction Template',
+          detail: `((140−65)×70)/(72×1.2) = ${v1.toFixed(6)}`,
+          pass: pass1
+        });
+      } catch (e) {
+        results.push({ title: '1. Cockcroft-Gault Fraction Template', detail: e.message, pass: false });
+      }
+
+      // Test 2: Half-life 20 * e^(-0.1155 * 8) + Strict (-) vs - Check
+      try {
+        const s2Good = buildSlotFromSpec((root) => {
+          pushChars(root, '20×');
+          const ep = createEPowNode();
+          ep.parentSlot = root;
+          pushChars(ep.exp, '~0.1155×8');
+          root.items.push(ep);
+        });
+        const v2 = toFloat(evaluateSlot(s2Good, env).val);
+        const expected2 = 20 * Math.exp(-0.1155 * 8);
+
+        let strictCaught = false;
+        try {
+          const s2Bad = buildSlotFromSpec((root) => {
+            pushChars(root, '20×');
+            const ep = createEPowNode();
+            ep.parentSlot = root;
+            pushChars(ep.exp, '−0.1155×8');
+            root.items.push(ep);
+          });
+          evaluateSlot(s2Bad, env);
+        } catch (err) {
+          strictCaught = (err.message === 'SYNTAX ERROR');
+        }
+
+        const pass2 = Math.abs(v2 - expected2) < 1e-7 && strictCaught;
+        results.push({
+          title: '2. Half-Life eˣ & Strict (-) vs −',
+          detail: `20e^((-)0.1155×8) = ${v2.toFixed(6)} | − err: ${strictCaught ? 'OK' : 'FAIL'}`,
+          pass: pass2
+        });
+      } catch (e) {
+        results.push({ title: '2. Half-Life eˣ & Strict (-) vs −', detail: e.message, pass: false });
+      }
+
+      // Test 3: Henderson-Hasselbalch 6.1 + log(24 / (0.03 * 40))
+      try {
+        const s3 = buildSlotFromSpec((root) => {
+          pushChars(root, '6.1+');
+          const logFn = createCharNode('log(', 'func', 'log');
+          logFn.parentSlot = root;
+          root.items.push(logFn);
+          const f = createFracNode();
+          f.parentSlot = root;
+          pushChars(f.num, '24');
+          pushChars(f.den, '0.03×40');
+          root.items.push(f);
+          pushChars(root, ')');
+        });
+        const v3 = toFloat(evaluateSlot(s3, env).val);
+        const expected3 = 6.1 + Math.log10(24 / (0.03 * 40));
+        const pass3 = Math.abs(v3 - expected3) < 1e-7;
+        results.push({
+          title: '3. Henderson-Hasselbalch (pH)',
+          detail: `6.1 + log(24/(0.03×40)) = ${v3.toFixed(6)}`,
+          pass: pass3
+        });
+      } catch (e) {
+        results.push({ title: '3. Henderson-Hasselbalch (pH)', detail: e.message, pass: false });
+      }
+
+      // Test 4: Grouped Scientific Notation Division: 1.5 ÷ 3×10ⁿ(-3) = 500
+      try {
+        const s4 = buildSlotFromSpec((root) => {
+          pushChars(root, '1.5÷3');
+          const sci = createSciNode();
+          sci.parentSlot = root;
+          pushChars(sci.exp, '~3');
+          root.items.push(sci);
+        });
+        const v4 = toFloat(evaluateSlot(s4, env).val);
+        const pass4 = Math.abs(v4 - 500) < 1e-9;
+        results.push({
+          title: '4. Grouped ×10ⁿ Division',
+          detail: `1.5 ÷ 3×10ⁿ(-)3 = ${v4} (expected 500)`,
+          pass: pass4
+        });
+      } catch (e) {
+        results.push({ title: '4. Grouped ×10ⁿ Division', detail: e.message, pass: false });
+      }
+
+      const panel = document.getElementById('verifyPanel');
+      panel.innerHTML = '';
+      for (const r of results) {
+        const row = document.createElement('div');
+        row.className = 'verify-row';
+        row.innerHTML = `
+          <div class="verify-desc">
+            <span class="verify-title">${r.title}</span>
+            <span class="verify-detail">${r.detail}</span>
+          </div>
+          <span class="${r.pass ? 'badge-pass' : 'badge-fail'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+        `;
+        panel.appendChild(row);
+      }
+    }
+
+    document.getElementById('verifyToggle').addEventListener('click', () => {
+      const panel = document.getElementById('verifyPanel');
+      const arrow = document.getElementById('verifyArrow');
+      const willOpen = !panel.classList.contains('open');
+      panel.classList.toggle('open', willOpen);
+      arrow.textContent = willOpen ? '▲' : '▼';
+      if (willOpen) runNaplexVerification();
+    });
+
+    // =========================================================================
+    // 10. Pointer & Desktop Keyboard Bindings + Offline SW Registration
+    // =========================================================================
+    document.getElementById('keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-key]');
+      if (!btn) return;
+      handleKey(btn.dataset.key);
+    });
+
+    const keyMap = {
+      'ArrowLeft': 'left',
+      'ArrowRight': 'right',
+      'ArrowUp': 'up',
+      'ArrowDown': 'down',
+      'Backspace': 'del',
+      'Delete': 'del',
+      'Escape': 'clear',
+      'Enter': 'enter',
+      '=': 'enter',
+      '+': '+',
+      '-': '-',
+      '_': 'neg',
+      '*': '*',
+      '/': '/',
+      '^': '^',
+      '(': '(',
+      ')': ')',
+      '.': '.',
+      's': '2nd',
+      'f': 'nd',
+      'e': 'x10n',
+      'l': 'log',
+      'n': 'ln',
+      'p': 'pi',
+      't': 'toggle',
+      'm': 'mode',
+      'v': 'var'
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      let mapped = keyMap[e.key];
+      if (!mapped && /^[0-9]$/.test(e.key)) mapped = e.key;
+      if (mapped) {
+        e.preventDefault();
+        handleKey(mapped);
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderLCD();
+  </script>
+</body>
+</html>

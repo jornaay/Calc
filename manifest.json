@@ -1,0 +1,24 @@
+{
+  "name": "TI-30XS MultiView",
+  "short_name": "TI-30XS",
+  "description": "Offline TI-30XS MultiView replica for NAPLEX exam practice",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1c2429",
+  "theme_color": "#3e6375",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%233e6375'/%3E%3Crect x='24' y='24' width='144' height='54' rx='10' fill='%23c4cdb8' stroke='%23233842' stroke-width='6'/%3E%3Crect x='28' y='96' width='32' height='24' rx='9' fill='%23a3c940'/%3E%3Crect x='70' y='96' width='32' height='24' rx='9' fill='%23567484'/%3E%3Crect x='112' y='96' width='52' height='42' rx='21' fill='%234b4d52'/%3E%3Crect x='28' y='132' width='32' height='24' rx='9' fill='%23f2f4f5'/%3E%3Crect x='70' y='132' width='32' height='24' rx='9' fill='%23f2f4f5'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%233e6375'/%3E%3Crect x='64' y='64' width='384' height='144' rx='24' fill='%23c4cdb8' stroke='%23233842' stroke-width='16'/%3E%3Crect x='72' y='256' width='88' height='64' rx='24' fill='%23a3c940'/%3E%3Crect x='184' y='256' width='88' height='64' rx='24' fill='%23567484'/%3E%3Crect x='296' y='256' width='144' height='112' rx='56' fill='%234b4d52'/%3E%3Crect x='72' y='352' width='88' height='64' rx='24' fill='%23f2f4f5'/%3E%3Crect x='184' y='352' width='88' height='64' rx='24' fill='%23f2f4f5'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
